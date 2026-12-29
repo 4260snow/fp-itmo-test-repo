@@ -1,6 +1,6 @@
 module Part4.Tasks where
 
-import Util(notImplementedYet)
+-- import Util(notImplementedYet)
 
 -- Перевёрнутый связный список -- хранит ссылку не на последующию, а на предыдущую ячейку
 data ReverseList a = REmpty | (ReverseList a) :< a
@@ -16,17 +16,37 @@ rlistToList lst =
 
 -- Реализуйте обратное преобразование
 listToRlist :: [a] -> ReverseList a
-listToRlist = notImplementedYet
+listToRlist xs = foldl (:<) REmpty xs
 
 -- Реализуйте все представленные ниже классы (см. тесты)
-instance Show (ReverseList a) where
-    showsPrec = notImplementedYet
-    show = notImplementedYet
-instance Eq (ReverseList a) where
-    (==) = notImplementedYet
-    (/=) = notImplementedYet
+instance Show a => Show (ReverseList a) where
+    show REmpty = "[]"
+    show (xs :< x) = "[" ++ build xs (show x ++ "]")
+      where
+        build REmpty s = s
+        build (ys :< y) s = build ys (show y ++ "," ++ s)
+
+instance Eq a => Eq (ReverseList a) where
+    REmpty == REmpty = True
+    (xs :< x) == (ys :< y) = x == y && xs == ys
+    _ == _ = False
+
 instance Semigroup (ReverseList a) where
+    xs <> REmpty = xs
+    xs <> (ys :< y) = (xs <> ys) :< y
+
 instance Monoid (ReverseList a) where
+    mempty = REmpty
+
 instance Functor ReverseList where
+    fmap _ REmpty = REmpty
+    fmap f (xs :< x) = fmap f xs :< f x
+
 instance Applicative ReverseList where
+    pure x = REmpty :< x
+    REmpty <*> _ = REmpty
+    (fs :< f) <*> xs = (fs <*> xs) <> fmap f xs
+
 instance Monad ReverseList where
+    REmpty >>= _ = REmpty
+    (xs :< x) >>= f = (xs >>= f) <> f x
